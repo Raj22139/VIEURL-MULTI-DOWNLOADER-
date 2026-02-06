@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}VieUrl{% endblock %}</title>
+    <style>
+        /* === Paste all your CSS from index page here === */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: linear-gradient(135deg, #18181b 0%, #23232b 100%); color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; font-family: 'Segoe UI', 'Poppins', 'Montserrat', sans-serif; padding-top: 80px; }
+        .title { font-size: 2.8rem; font-weight: bold; background: linear-gradient(90deg, #7f5af0, #2cb67d, #fbbf24, #ef4444, #38bdf8); background-size: 400% 400%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center; margin-bottom: 2.5rem; letter-spacing: 1px; text-shadow: 0 2px 16px rgba(127,90,240,0.15); animation: gradientMove 8s ease-in-out infinite; }
+        /* ... add all your previous CSS here ... */
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+                    <defs>
+                        <linearGradient id="yt-gradient-nav" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FF0000"/>
+                            <stop offset="100%" stop-color="#FF9900"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" rx="16" fill="url(#yt-gradient-nav)" />
+                    <polygon points="26,20 50,32 26,44" fill="#fff"/>
+                </svg>
+                <span class="navbar-title">VieUrl</span>
+            </div>
+            <ul class="navbar-links">
+                <li><a href="{% url 'index' %}" class="nav-link">Home</a></li>
+                <li><a href="{% url 'about' %}" class="nav-link">About</a></li>
+                <li><a href="{% url 'feedback' %}" class="nav-link">Feedback</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            &copy; {{ now|date:'Y' }} VieUrl. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        /* === Paste all JS from index page here === */
+        function selectPlatform(platform){/*...*/} 
+        function handleActionChange(){/*...*/} 
+        function cleanForm(){/*...*/} 
+        document.addEventListener('DOMContentLoaded', function(){/*...*/});
+    </script>
+</body>
+</html>

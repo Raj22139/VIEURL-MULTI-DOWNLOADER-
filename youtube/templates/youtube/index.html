@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VieUrl - Download Videos from YouTube, Facebook, Instagram</title>
+    <meta name="description" content="VieUrl: Download videos, audio, and thumbnails from YouTube, Facebook, and Instagram with ease.">
+    <meta name="keywords" content="VieUrl, video downloader, YouTube, Facebook, Instagram">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(135deg, #18181b 0%, #23232b 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Montserrat', sans-serif;
+            padding-top: 80px;
+        }
+
+        /* Gradient Animated Title */
+        .title {
+            font-size: 2.8rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #7f5af0, #2cb67d, #fbbf24, #ef4444, #38bdf8);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 2.5rem;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 16px rgba(127,90,240,0.15);
+            animation: gradientMove 8s ease-in-out infinite;
+        }
+
+        /* Form Container */
+        .form-container, .feedback-form {
+            background: rgba(35,35,43,0.95);
+            padding: 2.5rem 3rem;
+            border-radius: 2rem;
+            box-shadow: 0 8px 40px rgba(60,60,80,0.25), 0 1.5px 8px rgba(127,90,240,0.10);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 350px;
+            max-width: 800px;
+            width: 95%;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .form-container:hover, .feedback-form:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(127,90,240,0.3);
+        }
+
+        /* Inputs and Selects */
+        .input-url, .input-field, .form-textarea, .form-select, select {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border-radius: 1.2rem;
+            border: none;
+            margin-bottom: 1.7rem;
+            font-size: 1.08rem;
+            background: #23232b;
+            color: #fff;
+            box-shadow: 0 2px 12px rgba(127,90,240,0.07);
+            outline: none;
+            transition: box-shadow 0.2s, transform 0.2s;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .input-url:focus, .input-field:focus, .form-textarea:focus, .form-select:focus, select:focus {
+            box-shadow: 0 0 0 2px #7f5af0, 0 2px 12px rgba(127,90,240,0.12);
+            transform: translateY(-2px);
+        }
+
+        label {
+            font-size: 1.1rem;
+            color: #a5b4fc;
+            margin-bottom: 0.7rem;
+            font-weight: 500;
+            display: block;
+            text-align: left;
+            width: 100%;
+        }
+
+        /* Buttons */
+        .download-btn, .clean-btn, .back-btn, .submit-btn, .reset-btn {
+            border: none;
+            padding: 0.95rem 2.2rem;
+            border-radius: 1.2rem;
+            font-size: 1.15rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 16px rgba(127,90,240,0.15);
+            transition: all 0.2s;
+            margin-right: 1rem;
+        }
+
+        .download-btn, .submit-btn, .back-btn {
+            background: linear-gradient(90deg, #7f5af0, #2cb67d, #fbbf24, #ef4444, #38bdf8);
+            background-size: 400% 400%;
+            color: #fff;
+            animation: gradientMove 8s ease-in-out infinite;
+        }
+
+        .clean-btn, .reset-btn {
+            background: linear-gradient(90deg, #6b7280, #4b5563, #374151);
+            color: #fff;
+        }
+
+        .download-btn:hover, .clean-btn:hover, .back-btn:hover, .submit-btn:hover, .reset-btn:hover {
+            opacity: 0.85;
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        option { background: #23232b; color: #fff; }
+
+        /* Content Container */
+        .content-container {
+            background: rgba(35,35,43,0.95);
+            padding: 2.5rem 3rem;
+            border-radius: 2rem;
+            box-shadow: 0 8px 40px rgba(60,60,80,0.25), 0 1.5px 8px rgba(127,90,240,0.10);
+            max-width: 1000px;
+            width: 95%;
+            margin-bottom: 2rem;
+        }
+
+        .section {
+            margin-bottom: 2.5rem;
+        }
+
+        .section h2 {
+            font-size: 1.8rem;
+            color: #7f5af0;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .section p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #e2e8f0;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .feature-card {
+            background: rgba(127,90,240,0.1);
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(127,90,240,0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(127,90,240,0.2);
+        }
+
+        .feature-card h3 {
+            color: #7f5af0;
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .feature-card p {
+            color: #a5b4fc;
+            font-size: 1rem;
+            margin-bottom: 0;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: rgba(45, 182, 125, 0.1);
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(45, 182, 125, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2cb67d;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #a5b4fc;
+            font-size: 1rem;
+        }
+
+        .platforms-list {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        .platform-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: rgba(255,255,255,0.1);
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .platform-item:hover {
+            transform: scale(1.05);
+        }
+
+        .platform-item svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .platform-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .contact-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .contact-card {
+            background: rgba(127,90,240,0.1);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(127,90,240,0.2);
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(127,90,240,0.2);
+        }
+
+        .contact-card-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(45deg, #7f5af0, #2cb67d);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .contact-card h3 {
+            color: #7f5af0;
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .contact-card p {
+            color: #a5b4fc;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .contact-link {
+            color: #2cb67d;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .contact-link:hover {
+            color: #fbbf24;
+        }
+
+        .messages {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #4ade80;
+        }
+
+        .message.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        .message.info {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #60a5fa;
+        }
+
+        .cta-section {
+            background: linear-gradient(90deg, #7f5af0, #2cb67d, #fbbf24, #ef4444, #38bdf8);
+            background-size: 400% 400%;
+            animation: gradientMove 8s ease-in-out infinite;
+            padding: 2rem 3rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .cta-button {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 1rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+        .cta-button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Navbar */
+        .navbar {
+            width: 100%;
+            min-width: 320px;
+            background: rgba(24,24,27,0.98);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            box-shadow: 0 2px 24px rgba(127,90,240,0.10);
+            display: flex;
+            justify-content: center;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .navbar.hidden {
+            transform: translateY(-100%);
+        }
+
+        .navbar-container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.7rem 2.5vw;
+        }
+
+        .navbar-logo { display: flex; align-items: center; gap: 0.6rem; }
+        .navbar-logo svg { height: 36px; width: 36px; flex-shrink: 0; }
+        .navbar-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            line-height: 1;
+            background: linear-gradient(90deg, #7f5af0, #2cb67d, #fbbf24, #ef4444, #38bdf8);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMove 8s ease-in-out infinite;
+            letter-spacing: 1px;
+        }
+
+        .navbar-links {
+            list-style: none;
+            display: flex;
+            gap: 2.5rem;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-link {
+            color: #fff;
+            font-size: 1.08rem;
+            font-weight: 500;
+            text-decoration: none;
+            position: relative;
+            transition: color 0.2s;
+        }
+
+        .nav-link:after {
+            content: '';
+            display: block;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #7f5af0, #2cb67d, #fbbf24, #ef4444, #38bdf8);
+            transition: width 0.3s;
+            border-radius: 2px;
+            margin-top: 2px;
+        }
+
+        .nav-link:hover { color: #7f5af0; }
+        .nav-link:hover:after, .nav-link.active:after { width: 100%; }
+        .nav-link.active { color: #7f5af0; }
+
+        .platform-select {
+            display: flex;
+            gap: 0.5rem;
+            margin-left: 2.5rem;
+            align-items: center;
+        }
+
+        .platform-btn {
+            background: none;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            border-radius: 50%;
+            padding: 0.3rem;
+            transition: box-shadow 0.2s, background 0.2s;
+        }
+
+        .platform-btn.active, .platform-btn:focus {
+            background: rgba(127,90,240,0.12);
+            box-shadow: 0 0 0 3px #7f5af0;
+        }
+
+        .centered-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Footer */
+        .footer {
+            width: 100%;
+            background: rgba(35,35,43,0.95);
+            padding: 3rem 2rem;
+            margin-top: auto;
+            border-top: 1px solid rgba(127,90,240,0.2);
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            padding: 0 1rem;
+        }
+
+        .footer-section {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .footer-brand {
+            align-items: flex-start;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #7f5af0, #2cb67d, #fbbf24);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMove 8s ease-in-out infinite;
+        }
+
+        .footer-description {
+            font-size: 1rem;
+            color: #a5b4fc;
+            line-height: 1.6;
+        }
+
+        .footer-section h3 {
+            font-size: 1.2rem;
+            color: #7f5af0;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-link {
+            color: #a5b4fc;
+            text-decoration: none;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            display: block;
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .footer-link:hover {
+            color: #2cb67d;
+            transform: translateX(5px);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(127,90,240,0.2);
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .social-icon:hover {
+            background: rgba(127,90,240,0.4);
+            transform: scale(1.1);
+        }
+
+        .social-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .footer-bottom {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(127,90,240,0.1);
+            font-size: 0.9rem;
+            color: #a5b4fc;
+        }
+
+        .footer-bottom p {
+            margin: 0.5rem 0;
+        }
+
+        .footer-bottom a {
+            color: #2cb67d;
+            text-decoration: none;
+            margin: 0 0.5rem;
+        }
+
+        .footer-bottom a:hover {
+            color: #fbbf24;
+        }
+
+        /* Responsive Footer */
+        @media (max-width: 768px) {
+            .footer-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .footer-section {
+                align-items: center;
+            }
+            .footer-logo {
+                justify-content: center;
+            }
+            .footer-link {
+                margin: 0.5rem 0;
+            }
+            .social-icons {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .footer {
+                padding: 2rem 1rem;
+            }
+            .footer-title {
+                font-size: 1.5rem;
+            }
+            .footer-description {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Section Styling */
+        section {
+            min-height: 100vh;
+            padding: 2rem 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Gradient Animation */
+        @keyframes gradientMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .content-container, .form-container, .feedback-form {
+                padding: 2rem 1.5rem;
+                margin: 0 1rem;
+            }
+            .title { font-size: 2.2rem; }
+            .features-grid, .stats-container, .form-grid, .contact-cards {
+                grid-template-columns: 1fr;
+            }
+            .navbar-container { flex-direction: column; gap: 1rem; }
+            .platform-select { margin-left: 0; }
+            .button-container { flex-direction: column; gap: 0.5rem; }
+        }
+
+        @media (max-width: 500px) {
+            .form-container, .feedback-form, .input-url, select { min-width: 90vw; width: 90vw; }
+            .title { font-size: 2rem; }
+        }
+
+        html { scroll-behavior: smooth; }
+
+        .messages {
+            margin: 1rem auto;
+            max-width: 600px;
+            text-align: center;
+        }
+        .alert {
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .alert-success { background: #10b981; color: white; }
+        .alert-error { background: #ef4444; color: white; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="VieUrl Logo">
+                    <defs>
+                        <linearGradient id="yt-gradient-nav" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FF0000"/>
+                            <stop offset="100%" stop-color="#FF9900"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" rx="16" fill="url(#yt-gradient-nav)" />
+                    <polygon points="26,20 50,32 26,44" fill="#fff"/>
+                </svg>
+                <span class="navbar-title">VieUrl</span>
+            </div>
+            <ul class="navbar-links">
+                <li><a href="#home" class="nav-link active">Home</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+                <li><a href="#feedback" class="nav-link">Feedback</a></li>
+            </ul>
+            <div class="platform-select">
+                <button type="button" class="platform-btn active" id="yt-btn" onclick="selectPlatform('youtube')" title="YouTube">
+                    <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-label="YouTube Icon">
+                        <rect width="64" height="64" rx="16" fill="#FF0000"/>
+                        <polygon points="26,20 50,32 26,44" fill="#fff"/>
+                    </svg>
+                </button>
+                <button type="button" class="platform-btn" id="fb-btn" onclick="selectPlatform('facebook')" title="Facebook">
+                    <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-label="Facebook Icon">
+                        <rect width="64" height="64" rx="16" fill="#1877F3"/>
+                        <path d="M44 32h-8v16h-8V32h-4v-8h4v-4c0-4.4 2.7-8 8-8h8v8h-8v4h8l-2 8z" fill="#fff"/>
+                    </svg>
+                </button>
+                <button type="button" class="platform-btn" id="ig-btn" onclick="selectPlatform('instagram')" title="Instagram">
+                    <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-label="Instagram Icon">
+                        <defs>
+                            <radialGradient id="ig-gradient" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#feda75"/>
+                                <stop offset="40%" stop-color="#fa7e1e"/>
+                                <stop offset="60%" stop-color="#d62976"/>
+                                <stop offset="80%" stop-color="#962fbf"/>
+                                <stop offset="100%" stop-color="#4f5bd5"/>
+                            </radialGradient>
+                        </defs>
+                        <rect width="64" height="64" rx="16" fill="url(#ig-gradient)"/>
+                        <circle cx="32" cy="32" r="12" fill="#fff"/>
+                        <circle cx="32" cy="32" r="8" fill="url(#ig-gradient)"/>
+                        <circle cx="46" cy="18" r="3" fill="#fff"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="home" class="main-content">
+        <div class="centered-content">
+            <div style="margin-bottom: 1.2rem;">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="YouTube Logo">
+                    <defs>
+                        <linearGradient id="yt-gradient" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FF0000"/>
+                            <stop offset="100%" stop-color="#FF9900"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" rx="16" fill="url(#yt-gradient)"/>
+                    <polygon points="26,20 50,32 26,44" fill="#fff"/>
+                </svg>
+            </div>
+            <div class="title" id="main-title">Download Youtube Video by Link!</div>
+
+            <form method="post" class="form-container" id="download-form" action="">
+                <input type="hidden" name="platform" id="platform-input" value="youtube" />
+                {% csrf_token %}
+                <label for="action">Select Download Type:</label>
+                <select name="action" id="action" class="input-url" onchange="handleActionChange()">
+                    <option value="video" selected>🎥 Video</option>
+                    <option value="audio">🎵 Audio (MP3)</option>
+                    <option value="thumbnail">🖼 Thumbnail</option>
+                </select>
+
+                {% if qualities %}
+                    <input type="hidden" name="url" value="{{ url }}" />
+                    <label for="quality">Select Quality:</label>
+                    <select name="quality" id="quality" class="input-url">
+                        {% for q in qualities %}
+                            <option value="{{ q.format_id }}">
+                                {{ q.resolution }}
+                                {% if q.filesize %} ({{ q.filesize|filesizeformat }}){% endif %}.{{ q.ext }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="button-container">
+                        <button type="submit" class="download-btn">Download</button>
+                        <button type="button" class="clean-btn" onclick="cleanForm()">Clean</button>
+                        <button type="button" class="back-btn" onclick="goBack()">Back</button>
+                    </div>
+                {% else %}
+                    <label for="url-input">Enter Video URL:</label>
+                    <input type="url" name="url" id="url-input" class="input-url" placeholder="Paste YouTube link here..." required />
+                    <div class="button-container">
+                        <button type="submit" class="download-btn">Download</button>
+                        <button type="button" class="clean-btn" onclick="cleanForm()">Clean</button>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="main-content">
+        <div class="centered-content">
+            <div style="margin-bottom: 1.2rem;">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="About Icon">
+                    <defs>
+                        <linearGradient id="about-gradient" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#7f5af0"/>
+                            <stop offset="50%" stop-color="#2cb67d"/>
+                            <stop offset="100%" stop-color="#fbbf24"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" rx="16" fill="url(#about-gradient)"/>
+                    <path d="M32 16C36.4183 16 40 19.5817 40 24C40 28.4183 36.4183 32 32 32C27.5817 32 24 28.4183 24 24C24 19.5817 27.5817 16 32 16ZM32 34C38.6274 34 44 36.6863 44 40V44C44 46.2091 42.2091 48 40 48H24C21.7909 48 20 46.2091 20 44V40C20 36.6863 25.3726 34 32 34Z" fill="#fff"/>
+                </svg>
+            </div>
+            <div class="title">About VieUrl</div>
+
+            <div class="content-container">
+                <div class="section">
+                    <h2>🌟 What is VieUrl?</h2>
+                    <p>VieUrl is a powerful, free online video downloader that lets you save your favorite videos, audio tracks, and thumbnails from popular social media platforms. Built with cutting-edge technology and user experience in mind, we make downloading content as simple as copying and pasting a link.</p>
+                    <p>Whether you're a content creator looking to backup your work, a student saving educational videos, or someone who wants to enjoy content offline, VieUrl has got you covered!</p>
+                </div>
+
+                <div class="section">
+                    <h2>✨ Key Features</h2>
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <h3>🎥 Multiple Formats</h3>
+                            <p>Download videos in various qualities from 240p to 4K, audio in MP3 format, and high-resolution thumbnails</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>⚡ Lightning Fast</h3>
+                            <p>Advanced processing ensures quick downloads without compromising on quality or reliability</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>🔒 100% Secure</h3>
+                            <p>Your privacy is our priority. No data stored, no registration required, completely anonymous downloads</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>📱 Mobile Friendly</h3>
+                            <p>Responsive design works perfectly on all devices - desktop, tablet, and mobile</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>🆓 Completely Free</h3>
+                            <p>No hidden fees, no premium plans, no limitations. Unlimited downloads forever</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>🌍 Universal Support</h3>
+                            <p>Works with videos from multiple platforms with automatic quality detection</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>🎯 Supported Platforms</h2>
+                    <p>Download from your favorite social media platforms with just one click:</p>
+                    <div class="platforms-list">
+                        <div class="platform-item">
+                            <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-label="YouTube Icon">
+                                <rect width="64" height="64" rx="16" fill="#FF0000"/>
+                                <polygon points="26,20 50,32 26,44" fill="#fff"/>
+                            </svg>
+                            <span class="platform-name">YouTube</span>
+                        </div>
+                        <div class="platform-item">
+                            <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-label="Facebook Icon">
+                                <rect width="64" height="64" rx="16" fill="#1877F3"/>
+                                <path d="M44 32h-8v16h-8V32h-4v-8h4v-4c0-4.4 2.7-8 8-8h8v8h-8v4h8l-2 8z" fill="#fff"/>
+                            </svg>
+                            <span class="platform-name">Facebook</span>
+                        </div>
+                        <div class="platform-item">
+                            <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-label="Instagram Icon">
+                                <defs>
+                                    <radialGradient id="ig-gradient-about" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#feda75"/>
+                                        <stop offset="40%" stop-color="#fa7e1e"/>
+                                        <stop offset="60%" stop-color="#d62976"/>
+                                        <stop offset="80%" stop-color="#962fbf"/>
+                                        <stop offset="100%" stop-color="#4f5bd5"/>
+                                    </radialGradient>
+                                </defs>
+                                <rect width="64" height="64" rx="16" fill="url(#ig-gradient-about)"/>
+                                <circle cx="32" cy="32" r="12" fill="#fff"/>
+                                <circle cx="32" cy="32" r="8" fill="url(#ig-gradient-about)"/>
+                                <circle cx="46" cy="18" r="3" fill="#fff"/>
+                            </svg>
+                            <span class="platform-name">Instagram</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📊 Our Impact</h2>
+                    <div class="stats-container">
+                        <div class="stat-item">
+                            <span class="stat-number">100+</span>
+                            <span class="stat-label">Videos Downloaded</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">50+</span>
+                            <span class="stat-label">Happy Users</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">75.8%</span>
+                            <span class="stat-label">Uptime</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">24/7</span>
+                            <span class="stat-label">Available</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">1+</span>
+                            <span class="stat-label">Countries Served</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">100+</span>
+                            <span class="stat-label">Downloads/Day</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">10+</span>
+                            <span class="stat-label">Active User</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">50%</span>
+                            <span class="stat-label"> User Rating </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>🔧 How It Works</h2>
+                    <p>Using VieUrl is incredibly simple and straightforward:</p>
+                    <div style="margin-top: 1.5rem; text-align: left;">
+                        <div style="margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem;">
+                            <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #7f5af0, #2cb67d); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">1</div>
+                            <p style="margin: 0;"><strong>Copy the video URL</strong> from YouTube, Facebook, or Instagram</p>
+                        </div>
+                        <div style="margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem;">
+                            <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #2cb67d, #fbbf24); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">2</div>
+                            <p style="margin: 0;"><strong>Paste the link</strong> into our download form</p>
+                        </div>
+                        <div style="margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem;">
+                            <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #fbbf24, #ef4444); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">3</div>
+                            <p style="margin: 0;"><strong>Choose your preferred format</strong> (Video, Audio, or Thumbnail)</p>
+                        </div>
+                        <div style="margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem;">
+                            <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #ef4444, #38bdf8); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">4</div>
+                            <p style="margin: 0;"><strong>Click download</strong> and enjoy your content offline!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>🎯 Our Mission</h2>
+                    <p>At VieUrl, we believe that everyone should have the freedom to save and enjoy digital content without barriers. Our mission is to provide a reliable, fast, and user-friendly platform that respects user privacy while delivering exceptional service.</p>
+                    <p>We're constantly improving our service to support more platforms, better quality options, and enhanced user experience. Your feedback and suggestions help us grow and serve you better.</p>
+                </div>
+
+                <div class="cta-section">
+                    <h2 style="color: #fff; margin-bottom: 1rem;">Ready to Start Downloading?</h2>
+                    <p style="color: #fff; margin-bottom: 0;">Join millions of users who trust VieUrl for their video downloading needs!</p>
+                    <a href="#home" class="cta-button">Start Downloading Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feedback Section -->
+    <section id="feedback" class="main-content">
+        <div class="centered-content">
+            <div style="margin-bottom: 1.2rem;">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Feedback Icon">
+                    <defs>
+                        <linearGradient id="contact-gradient" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#ef4444"/>
+                            <stop offset="50%" stop-color="#7f5af0"/>
+                            <stop offset="100%" stop-color="#2cb67d"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" rx="16" fill="url(#contact-gradient)"/>
+                    <path d="M16 20C16 17.7909 17.7909 16 20 16H44C46.2091 16 48 17.7909 48 20V28L40 36H20C17.7909 36 16 34.2091 16 32V20Z" fill="#fff"/>
+                    <circle cx="26" cy="26" r="2" fill="url(#contact-gradient)"/>
+                    <circle cx="32" cy="26" r="2" fill="url(#contact-gradient)"/>
+                    <circle cx="38" cy="26" r="2" fill="url(#contact-gradient)"/>
+                    <path d="M20 42L32 48L44 42V46C44 47.1046 43.1046 48 42 48H22C20.8954 48 20 47.1046 20 46V42Z" fill="#fff"/>
+                </svg>
+            </div>
+            <div class="title">Feedback & Contact</div>
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="content-container">
+                <div class="section">
+                    <h2>📞 Get in Touch</h2>
+                    <p>We'd love to hear from you! Whether you have feedback, suggestions, bug reports, or just want to say hello, don't hesitate to reach out. Your input helps us make VieUrl better for everyone.</p>
+                </div>
+
+                <div class="contact-cards">
+                    <div class="contact-card">
+                        <div class="contact-card-icon">📧</div>
+                        <h3>Email Support</h3>
+                        <p>Get help with technical issues or general inquiries</p>
+                        <a href="mailto:support@vieurl.com" class="contact-link">support@vieurl.com</a>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-card-icon">🐛</div>
+                        <h3>Bug Reports</h3>
+                        <p>Found a bug? Let us know so we can fix it quickly</p>
+                        <a href="mailto:bugs@vieurl.com" class="contact-link">bugs@vieurl.com</a>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-card-icon">💡</div>
+                        <h3>Feature Requests</h3>
+                        <p>Have an idea for a new feature? We want to hear it!</p>
+                        <a href="mailto:features@vieurl.com" class="contact-link">features@vieurl.com</a>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-card-icon">🌐</div>
+                        <h3>Social Media</h3>
+                        <p>Follow us on social media for updates and tips</p>
+                        <a href="https://x.com/vieurl" class="contact-link" target="_blank">@vieurl</a>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-card-icon">❓</div>
+                        <h3>General Inquiries</h3>
+                        <p>Have a question not covered elsewhere? Reach out here</p>
+                        <a href="mailto:info@vieurl.com" class="contact-link">info@vieurl.com</a>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-card-icon">👥</div>
+                        <h3>Community Forum</h3>
+                        <p>Join our community to discuss and share ideas</p>
+                        <a href="https://forum.vieurl.com" class="contact-link" target="_blank">forum.vieurl.com</a>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post" class="feedback-form" id="feedback-form" action="">
+                {% csrf_token %}
+                <div class="section">
+                    <h2>💬 Send Us Your Feedback</h2>
+                    <p>Fill out the form below and we'll get back to you as soon as possible!</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">Your Name *</label>
+                        <input type="text" id="name" name="name" class="input-field" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" class="input-field" placeholder="your.email@example.com" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="subject">Subject *</label>
+                        <input type="text" id="subject" name="subject" class="input-field" placeholder="What's this about?" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="feedback_type">Feedback Type</label>
+                        <select id="feedback_type" name="feedback_type" class="input-field">
+                            <option value="general">General Feedback</option>
+                            <option value="bug">Bug Report</option>
+                            <option value="feature">Feature Request</option>
+                            <option value="complaint">Complaint</option>
+                            <option value="compliment">Compliment</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="platform_used">Platform Used (Optional)</label>
+                    <select id="platform_used" name="platform_used" class="input-field">
+                        <option value="">Select platform</option>
+                        <option value="youtube">YouTube</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="instagram">Instagram</option>
+                        <option value="multiple">Multiple Platforms</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="message">Your Message *</label>
+                    <textarea id="message" name="message" class="input-field" placeholder="Tell us what's on your mind..." required></textarea>
+                    <div class="char-counter" style="font-size: 0.9rem; color: #a5b4fc; text-align: right; margin-top: 0.5rem;">1000 characters remaining</div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="rating">Rate Your Experience (Optional)</label>
+                    <select id="rating" name="rating" class="input-field">
+                        <option value="">Select rating</option>
+                        <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                        <option value="4">⭐⭐⭐⭐ Good</option>
+                        <option value="3">⭐⭐⭐ Average</option>
+                        <option value="2">⭐⭐ Poor</option>
+                        <option value="1">⭐ Very Poor</option>
+                    </select>
+                </div>
+
+                <div class="button-container">
+                    <button type="submit" class="submit-btn">Send Feedback</button>
+                    <button type="button" class="reset-btn" onclick="resetForm()">Clear Form</button>
+                </div>
+
+                {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </form>
+
+            <div class="content-container">
+                <div class="section">
+                    <h2>❓ Frequently Asked Questions</h2>
+                    <div style="text-align: left; margin-top: 1.5rem;">
+                        <div style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(127,90,240,0.05); border-radius: 1rem; border-left: 4px solid #7f5af0;">
+                            <h4 style="color: #7f5af0; margin-bottom: 0.5rem;">Is VieUrl completely free to use?</h4>
+                            <p style="margin: 0; color: #e2e8f0;">Yes! VieUrl is 100% free with no hidden charges, registration requirements, or download limits.</p>
+                        </div>
+                        <div style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(45,182,125,0.05); border-radius: 1rem; border-left: 4px solid #2cb67d;">
+                            <h4 style="color: #2cb67d; margin-bottom: 0.5rem;">Do you store my downloaded videos?</h4>
+                            <p style="margin: 0; color: #e2e8f0;">No, we respect your privacy. Videos are processed temporarily and deleted immediately after download.</p>
+                        </div>
+                        <div style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(251,191,36,0.05); border-radius: 1rem; border-left: 4px solid #fbbf24;">
+                            <h4 style="color: #fbbf24; margin-bottom: 0.5rem;">What video qualities are available?</h4>
+                            <p style="margin: 0; color: #e2e8f0;">We support multiple qualities from 240p to 4K, depending on the original video's available formats.</p>
+                        </div>
+                        <div style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(239,68,68,0.05); border-radius: 1rem; border-left: 4px solid #ef4444;">
+                            <h4 style="color: #ef4444; margin-bottom: 0.5rem;">How fast is the download process?</h4>
+                            <p style="margin: 0; color: #e2e8f0;">Download speed depends on the video size and your internet connection. Most videos are processed within seconds.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section footer-brand">
+                <div class="footer-logo">
+                    <svg width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="VieUrl Logo">
+                        <defs>
+                            <linearGradient id="footer-gradient" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#7f5af0"/>
+                                <stop offset="50%" stop-color="#2cb67d"/>
+                                <stop offset="100%" stop-color="#fbbf24"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="64" height="64" rx="16" fill="url(#footer-gradient)" />
+                        <polygon points="26,20 50,32 26,44" fill="#fff"/>
+                    </svg>
+                    <span class="footer-title">VieUrl</span>
+                </div>
+                <p class="footer-description">Your go-to platform for downloading videos, audio, and thumbnails from YouTube, Facebook, and Instagram.</p>
+            </div>
+
+            <div class="footer-section footer-links">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#home" class="footer-link">Home</a></li>
+                    <li><a href="#about" class="footer-link">About</a></li>
+                    <li><a href="#feedback" class="footer-link">Feedback</a></li>
+                    <li><a href="#" class="footer-link">Download</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section footer-contact">
+                <h3>Contact Us</h3>
+                <ul>
+                    <li><a href="mailto:support@vieurl.com" class="footer-link">support@vieurl.com</a></li>
+                    <li><a href="https://x.com/vieurl" class="footer-link" target="_blank">@vieurl</a></li>
+                    <li><a href="https://forum.vieurl.com" class="footer-link" target="_blank">Community Forum</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section footer-social">
+                <h3>Follow Us</h3>
+                <div class="social-icons">
+                    <a href="https://x.com/vieurl" class="social-icon" target="_blank" aria-label="Follow on X">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="#fff"/>
+                    </svg>
+                    </a>
+                    <a href="https://www.youtube.com/@vieurl" class="social-icon" target="_blank" aria-label="Follow on YouTube">
+                        <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="64" height="64" rx="16" fill="#FF0000"/>
+                            <polygon points="26,20 50,32 26,44" fill="#fff"/>
+                        </svg>
+                    </a>
+                    <a href="https://www.instagram.com/vieurl" class="social-icon" target="_blank" aria-label="Follow on Instagram">
+                        <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <radialGradient id="ig-footer-gradient" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#feda75"/>
+                                    <stop offset="40%" stop-color="#fa7e1e"/>
+                                    <stop offset="60%" stop-color="#d62976"/>
+                                    <stop offset="80%" stop-color="#962fbf"/>
+                                    <stop offset="100%" stop-color="#4f5bd5"/>
+                                </radialGradient>
+                            </defs>
+                            <rect width="64" height="64" rx="16" fill="url(#ig-footer-gradient)"/>
+                            <circle cx="32" cy="32" r="12" fill="#fff"/>
+                            <circle cx="32" cy="32" r="8" fill="url(#ig-footer-gradient)"/>
+                            <circle cx="46" cy="18" r="3" fill="#fff"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; {{ now|date:'Y' }} VieUrl. All rights reserved.</p>
+                <p>Made with ❤ for video enthusiasts worldwide</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Platform selection
+        function selectPlatform(platform) {
+            console.log(`Switching to platform: ${platform}`);
+            const platformInput = document.getElementById('platform-input');
+            const urlInput = document.getElementById('url-input');
+            const title = document.getElementById('main-title');
+
+            if (platformInput) {
+                platformInput.value = platform;
+            } else {
+                console.error('Platform input not found!');
+            }
+
+            document.getElementById('yt-btn').classList.remove('active');
+            document.getElementById('fb-btn').classList.remove('active');
+            document.getElementById('ig-btn').classList.remove('active');
+            if (platform === 'youtube') document.getElementById('yt-btn').classList.add('active');
+            if (platform === 'facebook') document.getElementById('fb-btn').classList.add('active');
+            if (platform === 'instagram') document.getElementById('ig-btn').classList.add('active');
+
+            if (title) {
+                if (platform === 'youtube') {
+                    title.textContent = 'Download Youtube Video by Link!';
+                } else if (platform === 'facebook') {
+                    title.textContent = 'Download Facebook Video by Link!';
+                } else if (platform === 'instagram') {
+                    title.textContent = 'Download Instagram Video by Link!';
+                }
+            }
+
+            if (urlInput) {
+                console.log('Clearing URL input');
+                urlInput.value = '';
+                if (platform === 'youtube') {
+                    urlInput.placeholder = 'Paste YouTube link here...';
+                } else if (platform === 'facebook') {
+                    urlInput.placeholder = 'Paste Facebook link here...';
+                } else if (platform === 'instagram') {
+                    urlInput.placeholder = 'Paste Instagram link here...';
+                }
+            } else {
+                console.warn('URL input not found, likely on quality selection page');
+            }
+
+            const actionSelect = document.getElementById('action');
+            if (actionSelect) {
+                actionSelect.value = 'video';
+            }
+        }
+
+        function handleActionChange() {
+            const action = document.getElementById('action').value;
+            const urlInput = document.getElementById('url-input');
+            if (urlInput) {
+                if (action === 'thumbnail') {
+                    urlInput.placeholder = urlInput.placeholder.replace('video', 'video (thumbnail will be extracted)');
+                } else {
+                    const platform = document.getElementById('platform-input').value;
+                    if (platform === 'youtube') urlInput.placeholder = 'Paste YouTube link here...';
+                    else if (platform === 'facebook') urlInput.placeholder = 'Paste Facebook link here...';
+                    else if (platform === 'instagram') urlInput.placeholder = 'Paste Instagram link here...';
+                }
+            }
+        }
+
+        function cleanForm() {
+            console.log('Cleaning form');
+            const form = document.getElementById('download-form');
+            const urlInput = document.getElementById('url-input');
+            const actionSelect = document.getElementById('action');
+            const qualitySelect = document.getElementById('quality');
+            const platformInput = document.getElementById('platform-input');
+            if (urlInput) urlInput.value = '';
+            if (actionSelect) actionSelect.value = 'video';
+            if (qualitySelect) qualitySelect.value = '';
+            if (platformInput) {
+                platformInput.value = 'youtube';
+                selectPlatform('youtube');
+            }
+        }
+
+        function goBack() {
+            console.log('Going back to URL input form');
+            const form = document.getElementById('download-form');
+            if (form) {
+                console.log('Resetting form to URL input mode');
+                form.innerHTML = `
+                    <input type="hidden" name="platform" id="platform-input" value="youtube" />
+                    {% csrf_token %}
+                    <label for="action">Select Download Type:</label>
+                    <select name="action" id="action" class="input-url" onchange="handleActionChange()">
+                        <option value="video" selected>🎥 Video</option>
+                        <option value="audio">🎵 Audio (MP3)</option>
+                        <option value="thumbnail">🖼 Thumbnail</option>
+                    </select>
+                    <label for="url-input">Enter Video URL:</label>
+                    <input type="url" name="url" id="url-input" class="input-url" placeholder="Paste YouTube link here..." required />
+                    <div class="button-container">
+                        <button type="submit" class="download-btn">Download</button>
+                        <button type="button" class="clean-btn" onclick="cleanForm()">Clean</button>
+                    </div>
+                `;
+                selectPlatform('youtube');
+                console.log('Form reset complete, platform set to YouTube');
+            } else {
+                console.error('Download form not found!');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('feedback-form').reset();
+            const counter = document.querySelector('.char-counter');
+            if (counter) counter.textContent = '1000 characters remaining';
+        }
+
+        // Smooth scroll, active navigation, and navbar hide/show
+        document.addEventListener('DOMContentLoaded', function() {
+            let lastScrollTop = 0;
+            const navbar = document.querySelector('.navbar');
+
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetSection = document.getElementById(targetId);
+                    targetSection.scrollIntoView({ behavior: 'smooth' });
+
+                    // Update active class
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Update active navigation and hide/show navbar on scroll
+            window.addEventListener('scroll', () => {
+                const sections = document.querySelectorAll('section');
+                const navLinks = document.querySelectorAll('.nav-link');
+                let current = '';
+                let currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+                // Update active navigation
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (currentScrollTop >= sectionTop - 60) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').substring(1) === current) {
+                        link.classList.add('active');
+                    }
+                });
+
+                // Hide navbar on scroll down, show on scroll up
+                if (currentScrollTop > lastScrollTop && currentScrollTop > 100) {
+                    navbar.classList.add('hidden');
+                } else {
+                    navbar.classList.remove('hidden');
+                }
+                lastScrollTop = currentScrollTop <= 0 ? 0 : currentScrollTop;
+            });
+
+            // Form validation for feedback
+            const feedbackForm = document.getElementById('feedback-form');
+            feedbackForm.addEventListener('submit', function(e) {
+                const name = document.getElementById('name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const subject = document.getElementById('subject').value.trim();
+                const message = document.getElementById('message').value.trim();
+
+                if (!name || !email || !subject || !message) {
+                    e.preventDefault();
+                    alert('Please fill in all required fields!');
+                    return false;
+                }
+
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    e.preventDefault();
+                    alert('Please enter a valid email address!');
+                    return false;
+                }
+
+                const submitBtn = feedbackForm.querySelector('.submit-btn');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Sending...';
+                submitBtn.disabled = true;
+
+                setTimeout(() => {
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                }, 5000);
+            });
+
+            document.getElementById("feedback-form").addEventListener("submit", function(e) {
+                alert("✅ Thank you! Your feedback has been sent.");
+            });
+
+            const messageTextarea = document.getElementById('message');
+            const maxLength = 1000;
+            const counter = messageTextarea.parentNode.querySelector('.char-counter');
+
+            function updateCounter() {
+                const remaining = maxLength - messageTextarea.value.length;
+                counter.textContent = `${remaining} characters remaining`;
+                counter.style.color = remaining < 50 ? '#ef4444' : '#a5b4fc';
+            }
+
+            updateCounter();
+            messageTextarea.addEventListener('input', updateCounter);
+
+            // Smooth animations for sections
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.content-container, .form-container, .feedback-form').forEach(element => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(20px)';
+                element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(element);
+            });
+
+            // Debug: Check if quality selection form is loaded
+            console.log('Checking if quality selection form is present...');
+            const qualitySelect = document.getElementById('quality');
+            if (qualitySelect) {
+                console.log('Quality selection form is loaded, Back button should be visible');
+            } else {
+                console.log('Quality selection form not loaded, showing URL input form');
+            }
+        });
+    </script>
+</body>
+</html>
